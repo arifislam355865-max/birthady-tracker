@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Birthday Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .notebook {
+            background: #ffffff;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-left: 15px solid #4f46e5; /* Represents notebook spine */
+            padding: 30px;
+        }
+
+        h2 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: #1f2937;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #4f46e5;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+
+        .roster-section {
+            margin-top: 30px;
+            border-top: 2px dashed #e5e7eb;
+            padding-top: 20px;
+        }
+
+        h3 {
+            color: #374151;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .birthday-list {
+            list-style: none;
+        }
+
+        .birthday-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .member-info strong {
+            color: #111827;
+            display: block;
+        }
+
+        .member-info span {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.9rem;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="notebook">
+    <h2>📓 Club Birthday Tracker</h2>
+    
+    <div class="form-group">
+        <label for="name">Member Name</label>
+        <input type="text" id="name" placeholder="Enter name...">
+    </div>
+
+    <div class="form-group">
+        <label for="month">Birth Month</label>
+        <select id="month">
+            <option value="January">January</option>
+            <option value="February">February</option>
+            <option value="March">March</option>
+            <option value="April">April</option>
+            <option value="May">May</option>
+            <option value="June">June</option>
+            <option value="July">July</option>
+            <option value="August">August</option>
+            <option value="September">September</option>
+            <option value="October">October</option>
+            <option value="November">November</option>
+            <option value="December">December</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="date">Birth Date</label>
+        <select id="date"></select>
+    </div>
+
+    <div class="form-group">
+        <label for="zodiac">Zodiac Sign</label>
+        <select id="zodiac">
+            <option value="Aries">Aries ♈</option>
+            <option value="Taurus">Taurus ♉</option>
+            <option value="Gemini">Gemini ♊</option>
+            <option value="Cancer">Cancer ♋</option>
+            <option value="Leo">Leo ♌</option>
+            <option value="Virgo">Virgo ♍</option>
+            <option value="Libra">Libra ♎</option>
+            <option value="Scorpio">Scorpio ♏</option>
+            <option value="Sagittarius">Sagittarius ♐</option>
+            <option value="Capricorn">Capricorn ♑</option>
+            <option value="Aquarius">Aquarius ♒</option>
+            <option value="Pisces">Pisces ♓</option>
+        </select>
+    </div>
+
+    <button id="saveBtn">Save Birthday</button>
+
+    <div class="roster-section">
+        <h3>🎉 Saved Birthdays</h3>
+        <ul id="birthdayList" class="birthday-list">
+            <li class="empty-state" id="emptyState">No birthdays saved yet.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Dynamically populate dates 1-31
+    const dateSelect = document.getElementById('date');
+    for (let i = 1; i <= 31; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.innerHTML = i;
+        dateSelect.appendChild(opt);
+    }
+
+    // State array to manage our birthdays
+    let birthdays = JSON.parse(localStorage.getItem('clubBirthdays')) || [];
+
+    const nameInput = document.getElementById('name');
+    const monthSelect = document.getElementById('month');
+    const daySelect = document.getElementById('date');
+    const zodiacSelect = document.getElementById('zodiac');
+    const saveBtn = document.getElementById('saveBtn');
+    const birthdayList = document.getElementById('birthdayList');
+    const emptyState = document.getElementById('emptyState');
+
+    function renderList() {
+        birthdayList.innerHTML = '';
+        
+        if (birthdays.length === 0) {
+            birthdayList.appendChild(emptyState);
+            return;
+        }
+
+        birthdays.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.className = 'birthday-item';
+            li.innerHTML = `
+                <div class="member-info">
+                    <strong>${item.name}</strong>
+                    <span>${item.month} ${item.day} — ${item.zodiac}</span>
+                </div>
+                <button class="delete-btn" onclick="deleteBirthday(${index})">Remove</button>
+            `;
+            birthdayList.appendChild(li);
+        });
+    }
+
+    saveBtn.addEventListener('click', () => {
+        const name = nameInput.value.trim();
+        if (!name) {
+            alert('Please enter a member name!');
+            return;
+        }
+
+        const newBirthday = {
+            name: name,
+            month: monthSelect.value,
+            day: daySelect.value,
+            zodiac: zodiacSelect.value
+        };
+
+        birthdays.push(newBirthday);
+        localStorage.setItem('clubBirthdays', JSON.stringify(birthdays));
+        
+        // Reset name field
+        nameInput.value = '';
+        renderList();
+    });
+
+    window.deleteBirthday = function(index) {
+        birthdays.splice(index, 1);
+        localStorage.setItem('clubBirthdays', JSON.stringify(birthdays));
+        renderList();
+    }
+
+    // Initial render call on load
+    renderList();
+</script>
+
+</body>
+</html>
